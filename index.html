@@ -185,6 +185,7 @@
             <option value="SANARÉ">Sanaré</option>
           </select>
           <button id="btnVistaLmp" class="btn btn-ghost" type="button" aria-pressed="false">LMP</button>
+          <button id="btnVistaPet" class="btn btn-ghost hidden" type="button" aria-pressed="false">PET</button>
           <select id="importSede" class="hidden" aria-label="Sede destino de la importación">
             <option value="">Selecciona sede</option>
             <option value="Morelia">Morelia</option>
@@ -197,6 +198,7 @@
           <button id="btnExportarExcel" class="btn btn-ghost hidden">Exportar Excel</button>
           <button id="btnNuevoRegistro" class="btn btn-primary">Nuevo registro</button>
           <button id="btnNuevoLmp" class="btn btn-primary hidden" type="button">Nuevo registro LMP</button>
+          <button id="btnNuevoPet" class="btn btn-primary hidden" type="button">Nuevo registro PET</button>
           <input type="file" id="inputExcelFile" accept=".xlsx,.xls" class="hidden" />
         </div>
         <span id="contadorFilas" class="muted">0 registros</span>
@@ -244,6 +246,7 @@
           <tbody id="tablaLmpBody"></tbody>
         </table>
       </div>
+      <div id="tablaPet" class="table-wrap table-lmp hidden"><table><thead><tr><th>#</th><th>Fecha</th><th>Paciente</th><th>Tipo PET</th><th>Cotizado</th><th>Pagado</th><th>Participación</th><th>Estatus</th><th>Notas</th><th>Acciones</th></tr></thead><tbody id="tablaPetBody"></tbody></table></div>
     </section>
   </main>
 </div>
@@ -558,6 +561,29 @@
   </div>
 </aside>
 
+<div id="drawerPetBackdrop" class="drawer-backdrop hidden"></div>
+<aside id="drawerPet" class="drawer hidden" aria-labelledby="tituloPet">
+  <div class="drawer-head"><h2 id="tituloPet">Nuevo registro PET</h2>
+    <button id="btnCerrarPet" class="btn btn-ghost" type="button">Cerrar</button>
+  </div>
+  <form id="formPet" class="drawer-body">
+    <p class="muted">Sede Polanco · PET UNAM</p>
+    <label>Fecha <input type="date" name="fecha" required></label>
+    <label>Paciente <input type="text" name="nombre" required></label>
+    <label>Tipo PET <select name="tipo" required>
+      <option>PET/CT Cuerpo Completo FDG</option><option>PET/CT Cerebro FDG</option>
+      <option>PET/CT Cuerpo Completo PSMA</option><option>PET/CT Cuerpo Completo NaF</option><option>Otro</option>
+    </select></label>
+    <label>Cotizado (MXN) <input type="number" name="cotizado" min="0" step="0.01" value="20000" required></label>
+    <label>Pagado (MXN) <input type="number" name="pagado" min="0" step="0.01" value="0" required></label>
+    <label>Participación (MXN) <input type="number" name="participacion" min="0" step="0.01" value="1000" required></label>
+    <label>Estatus <select name="estatus" required>
+      <option>Pendiente</option><option>En proceso</option><option>Pago parcial</option><option>Solventado</option><option>Cancelado</option>
+    </select></label>
+    <label>Notas <textarea name="notas" rows="3"></textarea></label>
+    <button id="btnGuardarPet" class="btn btn-primary" type="submit">Guardar PET</button>
+  </form>
+</aside>
 <div id="toast" class="toast hidden"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -566,6 +592,10 @@
 <script src="Excelimport.js"></script>
 <script src="nuevoRegistro.js"></script>
 <script src="lmp.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="pet.js"></script>
 <script src="auth.js"></script>
 <script src="main.js"></script>
 <script src="dashboard.js"></script>

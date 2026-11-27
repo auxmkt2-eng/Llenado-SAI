@@ -84,6 +84,7 @@ function showApp() {
   document.getElementById("appContainer").classList.remove("hidden");
 
   applyRoleToUI();
+  $("btnVistaPet").classList.toggle("hidden", !puedeVerPet());
 
   if (typeof initDashboard === "function") {
     initDashboard();

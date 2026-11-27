@@ -151,6 +151,7 @@ function applyFilters() {
     renderExecutiveDashboard(rowsParaDashboard);
   }
   if (typeof renderLmpTable === "function") renderLmpTable();
+  renderPetSai();
 }
 
 // ============================================================

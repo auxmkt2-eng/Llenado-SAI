@@ -48,6 +48,7 @@ function renderLmpTable() {
 }
 
 function seleccionarVistaLmp(activa) {
+  salirVistaPet();
   vistaLmpActiva = activa;
   $("tablaSanare").classList.toggle("hidden", activa);
   $("tablaLmp").classList.toggle("hidden", !activa);
