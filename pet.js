@@ -37,7 +37,12 @@ async function seleccionarVistaPet() {
   $("tablaPet").classList.remove("hidden");
   $("btnVistaPet").classList.add("active");
   $("btnVistaPet").setAttribute("aria-pressed", "true");
-  if (petEscucha || petCargando) return renderPetSai();
+  iniciarDatosPet();
+  renderPetSai();
+}
+
+async function iniciarDatosPet() {
+  if (!puedeVerPet() || petEscucha || petCargando) return;
   petCargando = true;
   petError = "";
   renderPetSai();
@@ -51,31 +56,60 @@ async function seleccionarVistaPet() {
       petRegistros = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
       petCargando = false;
       petError = "";
-      renderPetSai();
+      applyFilters();
     }, () => {
       petEscucha = null;
       petCargando = false;
       petError = "No se pudieron cargar los registros PET de Polanco. Selecciona PET para reintentar.";
-      renderPetSai();
+      applyFilters();
     });
   } catch {
     petCargando = false;
     petError = "No fue posible conectar con PET de Polanco. Selecciona PET para reintentar.";
-    renderPetSai();
+    applyFilters();
   }
 }
 
-function renderPetSai() {
-  if (!petActivo || !puedeVerPet()) return;
+function filasPetFiltradas() {
+  if (!puedeVerPet()) return [];
   const desde = $("filtroFechaInicio").value;
   const hasta = $("filtroFechaFin").value;
   const texto = normalizarTexto($("filtroTexto").value);
   const sede = $("filtroSede")?.value || "";
-  const filas = petRegistros.filter(r =>
+  return petRegistros.filter(r =>
     (!sede || normalizarTexto(sede) === "polanco") &&
     (!desde || r.fecha >= desde) && (!hasta || r.fecha <= hasta) &&
     (!texto || normalizarTexto([r.nombre, r.tipo, r.notas].join(" ")).includes(texto))
-  ).sort((a, b) => String(b.fecha || "").localeCompare(String(a.fecha || "")));
+  );
+}
+
+function resumenPet() {
+  const filas = filasPetFiltradas();
+  let pagado = 0;
+  let cotizado = 0;
+  let conPago = 0;
+  for (const fila of filas) {
+    const pago = Number(fila.pagado);
+    const cotizacion = Number(fila.cotizado);
+    if (Number.isFinite(pago) && pago > 0) {
+      pagado += pago;
+      conPago++;
+    }
+    if (Number.isFinite(cotizacion)) cotizado += cotizacion;
+  }
+  return { pagado, cotizado, conPago, registros: filas.length };
+}
+
+function mostrarKpiPet(prefijo, pet) {
+  $(prefijo + "PetCard").classList.toggle("hidden", !puedeVerPet());
+  $(prefijo + "PetMonto").textContent = petCargando || petError ? "—" : formatearMoneda(pet.pagado);
+  $(prefijo + "PetDetalle").textContent = petCargando ? "Cargando PET…" : petError ||
+    `${pet.registros} registro(s) · Cotizado: ${formatearMoneda(pet.cotizado)}`;
+}
+
+function renderPetSai() {
+  if (!petActivo || !puedeVerPet()) return;
+  const filas = filasPetFiltradas().sort((a, b) => String(b.fecha || "").localeCompare(String(a.fecha || "")));
   const estado = petError || (petCargando ? "Cargando registros PET…" : "");
   $("btnNuevoPet").classList.toggle("hidden", Boolean(estado));
   $("contadorFilas").textContent = estado ? "" : `${filas.length} registros`;
