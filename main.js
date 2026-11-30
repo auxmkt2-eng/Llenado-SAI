@@ -158,6 +158,8 @@ function applyFilters() {
 // 5) KPIs
 // ============================================================
 function renderKPIs(rows) {
+  const pet = resumenPet();
+  mostrarKpiPet("kpi", pet);
   const montoSanare = rows.reduce(
     (a, r) => a + (Number(r.montoServicio) || 0),
     0
@@ -168,8 +170,8 @@ function renderKPIs(rows) {
     0
   );
 
-  $("kpiSubtotal").textContent = rows.length + rowsLmp.length;
-  $("kpiSubtotalMonto").textContent = formatearMoneda(montoSanare + montoLmp);
+  $("kpiSubtotal").textContent = pet.conPago + rows.length + rowsLmp.length;
+  $("kpiSubtotalMonto").textContent = formatearMoneda(montoSanare + montoLmp + pet.pagado);
   $("kpiLmpMonto").textContent = formatearMoneda(montoLmp);
   $("kpiLmpRegistros").textContent = `${rowsLmp.length} registro(s) LMP`;
   $("contadorFilas").textContent = `${rows.length} registros`;
