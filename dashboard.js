@@ -111,9 +111,11 @@ function renderExecutiveDashboard(rows) {
   }
 
   // ---- KPI: monto total y ticket promedio (respeta el filtro de sede) ----
+  const pet = resumenPet();
+  mostrarKpiPet("exec", pet);
   const montoTotal = rowsConMonto.reduce((a, r) => a + (Number(r.montoServicio) || 0), 0);
-  const montoTotalServicio = montoTotal + montoLmp;
-  const registrosTotalServicio = rowsConMonto.length + rowsLmp.length;
+  const montoTotalServicio = montoTotal + montoLmp + pet.pagado;
+  const registrosTotalServicio = rowsConMonto.length + rowsLmp.length + pet.conPago;
   $("execMontoTotal").textContent = formatearMoneda(montoTotalServicio);
   $("execMontoRegistros").textContent = `${registrosTotalServicio} registro(s) facturado(s)`;
   $("execTicketPromedio").textContent = formatearMoneda(registrosTotalServicio ? montoTotalServicio / registrosTotalServicio : 0);
