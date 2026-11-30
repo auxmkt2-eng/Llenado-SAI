@@ -88,6 +88,7 @@ function showApp() {
 
   if (typeof initDashboard === "function") {
     initDashboard();
+    iniciarDatosPet();
   }
 }
 
