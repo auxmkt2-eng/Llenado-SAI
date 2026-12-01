@@ -37,13 +37,14 @@ function renderLmpTable() {
   tbody.innerHTML = rows.length ? rows.map(row => `
     <tr>
       <td>${escapeHtml(row.fechaInfusion || "—")}</td>
+      <td>${escapeHtml(row.id ? "LMP-" + row.id : "-")}</td>
       <td>${escapeHtml(row.paciente || "—")}</td>
       <td>${escapeHtml(row.servicio || "—")}</td>
       <td class="money">${formatearMoneda(row.montoServicio)}</td>
       ${esAdmin ? `<td>${escapeHtml(row.sede || "—")}</td>` : ""}
       <td><button type="button" class="action-btn" data-lmp-edit="${escapeHtml(row.id)}">Editar</button></td>
     </tr>
-  `).join("") : `<tr><td colspan="${esAdmin ? 6 : 5}" class="lmp-empty">Aún no hay registros LMP.</td></tr>`;
+  `).join("") : `<tr><td colspan="${esAdmin ? 7 : 6}" class="lmp-empty">Aún no hay registros LMP.</td></tr>`;
   if (vistaLmpActiva) $("contadorFilas").textContent = `${rows.length} registros`;
 }
 
