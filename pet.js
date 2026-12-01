@@ -115,13 +115,14 @@ function renderPetSai() {
   $("contadorFilas").textContent = estado ? "" : `${filas.length} registros`;
   $("tablaPetBody").innerHTML = !estado && filas.length ? filas.map((r, i) => `
     <tr><td>${i + 1}</td><td>${escapeHtml(r.fecha || "")}</td>
+    <td>${escapeHtml("PET-" + r.id)}</td>
     <td>${escapeHtml(r.nombre || "Sin nombre")}</td><td>${escapeHtml(r.tipo || "")}</td>
     <td>${formatearMoneda(Number(r.cotizado) || 0)}</td><td>${formatearMoneda(Number(r.pagado) || 0)}</td>
     <td>${formatearMoneda(Number(r.participacion) || 0)}</td><td>${escapeHtml(r.estatus || "Pendiente")}</td>
     <td>${escapeHtml(r.notas || "")}</td><td>
     <button type="button" class="action-btn" data-pet-editar="${escapeHtml(r.id)}">Editar</button>
     ${currentUser.role === "admin" ? `<button type="button" class="action-btn" data-pet-borrar="${escapeHtml(r.id)}">Eliminar</button>` : ""}
-    </td></tr>`).join("") : `<tr><td colspan="10">${escapeHtml(estado || "Sin registros PET para estos filtros.")}</td></tr>`;
+    </td></tr>`).join("") : `<tr><td colspan="11">${escapeHtml(estado || "Sin registros PET para estos filtros.")}</td></tr>`;
 }
 
 function abrirPetSai(registro) {
