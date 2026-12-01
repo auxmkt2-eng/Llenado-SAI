@@ -3,26 +3,48 @@
 let vistaLmpActiva = false;
 let lmpEditandoId = null;
 
+function sedeLmpPerfil() {
+  return currentUser?.role === "sede" ? currentUser.sede : "Polanco";
+}
+
 function filasLmpVisibles() {
   if (typeof allRows === "undefined") return [];
   return allRows.filter(row =>
     normalizarTexto(row.marca) === "lmp" &&
-    (currentUser?.role !== "sede" || normalizarTexto(row.sede) === normalizarTexto(currentUser.sede))
+    (currentUser?.role === "admin" ||
+      normalizarTexto(row.sede) === normalizarTexto(sedeLmpPerfil()))
+  );
+}
+
+function filasLmpFiltradas() {
+  const desde = $("filtroFechaInicio")?.value || "";
+  const hasta = $("filtroFechaFin")?.value || "";
+  const texto = normalizarTexto($("filtroTexto")?.value || "");
+  const sede = currentUser?.role === "admin" ? $("filtroSede")?.value || "" : "";
+  return filasLmpVisibles().filter(row =>
+    (!desde || row.fechaInfusion >= desde) &&
+    (!hasta || row.fechaInfusion <= hasta) &&
+    (!sede || normalizarTexto(row.sede) === normalizarTexto(sede)) &&
+    (!texto || normalizarTexto([row.folio, row.paciente, row.servicio].join(" ")).includes(texto))
   );
 }
 
 function renderLmpTable() {
-  const rows = filasLmpVisibles();
+  const rows = filasLmpFiltradas();
+  const esAdmin = currentUser?.role === "admin";
+  $("lmpSedeHeader").classList.toggle("hidden", !esAdmin);
   const tbody = $("tablaLmpBody");
   tbody.innerHTML = rows.length ? rows.map(row => `
     <tr>
       <td>${escapeHtml(row.fechaInfusion || "—")}</td>
+      <td>${escapeHtml(row.id ? "LMP-" + row.id : "-")}</td>
       <td>${escapeHtml(row.paciente || "—")}</td>
       <td>${escapeHtml(row.servicio || "—")}</td>
       <td class="money">${formatearMoneda(row.montoServicio)}</td>
+      ${esAdmin ? `<td>${escapeHtml(row.sede || "—")}</td>` : ""}
       <td><button type="button" class="action-btn" data-lmp-edit="${escapeHtml(row.id)}">Editar</button></td>
     </tr>
-  `).join("") : '<tr><td colspan="5" class="lmp-empty">Aún no hay registros LMP.</td></tr>';
+  `).join("") : `<tr><td colspan="${esAdmin ? 7 : 6}" class="lmp-empty">Aún no hay registros LMP.</td></tr>`;
   if (vistaLmpActiva) $("contadorFilas").textContent = `${rows.length} registros`;
 }
 
@@ -39,7 +61,7 @@ function seleccionarVistaLmp(activa) {
   });
   $("btnNuevoLmp").classList.toggle("hidden", !activa);
   $("contadorFilas").textContent = activa
-    ? `${filasLmpVisibles().length} registros`
+    ? `${filasLmpFiltradas().length} registros`
     : `${filteredRows.length} registros`;
 }
 
@@ -54,9 +76,12 @@ function abrirLmp(id = null) {
   $("lmpPaciente").value = row?.paciente || "";
   $("lmpEstudio").value = row?.servicio || "";
   $("lmpMonto").value = row?.montoServicio ?? "";
-  $("lmpSedeCampo").classList.toggle("hidden", currentUser.role !== "admin");
-  $("lmpSede").required = currentUser.role === "admin";
-  $("lmpSede").value = row?.sede || "";
+  const adminCorrigeSede = currentUser.role === "admin" && !!row;
+  $("lmpSedePerfilCampo").classList.toggle("hidden", adminCorrigeSede);
+  $("lmpSedeAdminCampo").classList.toggle("hidden", !adminCorrigeSede);
+  $("lmpSedePerfil").value = sedeLmpPerfil();
+  $("lmpSedeAdmin").value = row?.sede || "Polanco";
+  $("btnBorrarLmp").classList.toggle("hidden", !row || currentUser.role !== "admin");
   $("drawerLmp").classList.remove("hidden");
   $("drawerLmpBackdrop").classList.remove("hidden");
 }
@@ -70,11 +95,21 @@ function cerrarLmp() {
 async function guardarLmp(event) {
   event.preventDefault();
   if (!currentUser || !["admin", "sede"].includes(currentUser.role)) return;
-  const sede = currentUser.role === "sede" ? currentUser.sede : $("lmpSede").value;
+  const rowEditada = lmpEditandoId
+    ? filasLmpVisibles().find(row => row.id === lmpEditandoId)
+    : null;
+  if (lmpEditandoId && !rowEditada) {
+    showToast("El registro LMP ya no está disponible.", "error");
+    return;
+  }
+  const sedeOriginal = rowEditada?.sede || sedeLmpPerfil();
+  const sede = currentUser.role === "admin" && rowEditada
+    ? $("lmpSedeAdmin").value
+    : sedeLmpPerfil();
   const monto = Number($("lmpMonto").value);
   if (!sede || !$("lmpFecha").value || !$("lmpPaciente").value.trim() ||
       !$("lmpEstudio").value.trim() || !Number.isFinite(monto) || monto < 0) {
-    showToast("Completa Fecha, Paciente, Estudio/Tipo, Monto y Sede.", "error");
+    showToast("Completa Fecha, Paciente, Estudio/Tipo y Monto.", "error");
     return;
   }
   const registro = {
@@ -90,8 +125,7 @@ async function guardarLmp(event) {
     let query;
     if (lmpEditandoId) {
       query = supabaseClient.from("cotizaciones").update(registro)
-        .eq("id", lmpEditandoId).eq("marca", "LMP");
-      if (currentUser.role === "sede") query = query.eq("sede", currentUser.sede);
+        .eq("id", lmpEditandoId).eq("marca", "LMP").eq("sede", sedeOriginal);
     } else {
       query = supabaseClient.from("cotizaciones").insert({
         ...registro, marca: "LMP", folio: generarFolio("LMP", sede)
@@ -110,6 +144,41 @@ async function guardarLmp(event) {
   }
 }
 
+async function borrarLmp() {
+  if (currentUser?.role !== "admin" || !lmpEditandoId) return;
+  const row = filasLmpVisibles().find(r => r.id === lmpEditandoId);
+  if (!row) {
+    showToast("El registro LMP ya no está disponible.", "error");
+    return;
+  }
+  const confirmado = window.confirm(
+    `Vas a borrar el registro LMP de "${row.paciente || "este paciente"}" ` +
+    `(${row.sede || "sin sede"}). Esta acción no se puede deshacer. ¿Continuar?`
+  );
+  if (!confirmado) return;
+
+  const btn = $("btnBorrarLmp");
+  btn.disabled = true;
+  try {
+    const { data, error } = await supabaseClient.from("cotizaciones")
+      .delete()
+      .eq("id", row.id)
+      .eq("marca", "LMP")
+      .eq("sede", row.sede)
+      .select("id");
+    if (error) throw error;
+    if (!data?.length) throw new Error("No se borró el registro LMP. Actualiza la tabla e inténtalo de nuevo.");
+    cerrarLmp();
+    await cargarRegistros();
+    showToast("Registro LMP borrado.", "success");
+  } catch (error) {
+    console.error(error);
+    showToast(error.message || "No se pudo borrar el registro LMP.", "error");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   $("btnVistaLmp").addEventListener("click", () => seleccionarVistaLmp(true));
   $("importMarca").addEventListener("click", () => seleccionarVistaLmp(false));
@@ -122,4 +191,5 @@ document.addEventListener("DOMContentLoaded", () => {
   $("btnCerrarLmp").addEventListener("click", cerrarLmp);
   $("drawerLmpBackdrop").addEventListener("click", cerrarLmp);
   $("formLmp").addEventListener("submit", guardarLmp);
+  $("btnBorrarLmp").addEventListener("click", borrarLmp);
 });
