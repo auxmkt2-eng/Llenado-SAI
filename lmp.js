@@ -37,7 +37,7 @@ function renderLmpTable() {
   tbody.innerHTML = rows.length ? rows.map(row => `
     <tr>
       <td>${escapeHtml(row.fechaInfusion || "—")}</td>
-      <td>${escapeHtml(row.id ? "LMP-" + row.id : "-")}</td>
+      <td>${escapeHtml(idInternoNumerico("LMP", row.id))}</td>
       <td>${escapeHtml(row.paciente || "—")}</td>
       <td>${escapeHtml(row.servicio || "—")}</td>
       <td class="money">${formatearMoneda(row.montoServicio)}</td>
