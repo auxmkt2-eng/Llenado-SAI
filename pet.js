@@ -115,7 +115,7 @@ function renderPetSai() {
   $("contadorFilas").textContent = estado ? "" : `${filas.length} registros`;
   $("tablaPetBody").innerHTML = !estado && filas.length ? filas.map((r, i) => `
     <tr><td>${i + 1}</td><td>${escapeHtml(r.fecha || "")}</td>
-    <td>${escapeHtml("PET-" + r.id)}</td>
+    <td>${escapeHtml(idInternoNumerico("PET", r.id))}</td>
     <td>${escapeHtml(r.nombre || "Sin nombre")}</td><td>${escapeHtml(r.tipo || "")}</td>
     <td>${formatearMoneda(Number(r.cotizado) || 0)}</td><td>${formatearMoneda(Number(r.pagado) || 0)}</td>
     <td>${formatearMoneda(Number(r.participacion) || 0)}</td><td>${escapeHtml(r.estatus || "Pendiente")}</td>
