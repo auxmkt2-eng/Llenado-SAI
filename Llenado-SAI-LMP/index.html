@@ -100,6 +100,7 @@
           <strong id="execMontoLmp">$0.00</strong>
           <small id="execMontoLmpRegistros">0 registros LMP</small>
         </article>
+        <article id="execPetCard" class="exec-kpi exec-kpi-lmp hidden"><span>Monto PET pagado</span><strong id="execPetMonto">.00</strong><small id="execPetDetalle"></small></article>
       </div>
     </div>
 
@@ -136,6 +137,12 @@
           <strong id="kpiSubtotal">0</strong>
           <small id="kpiSubtotalMonto">$0</small>
         </article>
+        <article class="kpi-card accent-green">
+          <span>Monto LMP</span>
+          <strong id="kpiLmpMonto">$0</strong>
+          <small id="kpiLmpRegistros">0 registros LMP</small>
+        </article>
+        <article id="kpiPetCard" class="kpi-card accent-green hidden"><span>Monto PET pagado</span><strong id="kpiPetMonto">.00</strong><small id="kpiPetDetalle"></small></article>
       </div>
     </section>
 
@@ -237,11 +244,11 @@
       </div>
       <div id="tablaLmp" class="table-wrap table-lmp hidden">
         <table>
-          <thead><tr><th>Fecha</th><th>Paciente</th><th>Estudio/Tipo</th><th>Monto</th><th>Acciones</th></tr></thead>
+          <thead><tr><th>Fecha</th><th>ID interno</th><th>Paciente</th><th>Estudio/Tipo</th><th>Monto</th><th id="lmpSedeHeader" class="hidden">Sede</th><th>Acciones</th></tr></thead>
           <tbody id="tablaLmpBody"></tbody>
         </table>
       </div>
-      <div id="tablaPet" class="table-wrap table-lmp hidden"><table><thead><tr><th>#</th><th>Fecha</th><th>Paciente</th><th>Tipo PET</th><th>Cotizado</th><th>Pagado</th><th>Participación</th><th>Estatus</th><th>Notas</th><th>Acciones</th></tr></thead><tbody id="tablaPetBody"></tbody></table></div>
+      <div id="tablaPet" class="table-wrap table-lmp hidden"><table><thead><tr><th>#</th><th>Fecha</th><th>ID interno</th><th>Paciente</th><th>Tipo PET</th><th>Cotizado</th><th>Pagado</th><th>Participación</th><th>Estatus</th><th>Notas</th><th>Acciones</th></tr></thead><tbody id="tablaPetBody"></tbody></table></div>
     </section>
   </main>
 </div>
@@ -403,10 +410,14 @@
         <div class="field grow-2"><label for="lmpPaciente">Paciente</label><input id="lmpPaciente" type="text" required /></div>
         <div class="field"><label for="lmpEstudio">Estudio/Tipo</label><input id="lmpEstudio" type="text" required /></div>
         <div class="field"><label for="lmpMonto">Monto</label><input id="lmpMonto" type="number" min="0" step="0.01" required /></div>
-        <div id="lmpSedeCampo" class="field hidden"><label for="lmpSede">Sede</label><select id="lmpSede" required><option value="">Selecciona sede</option><option>Morelia</option><option>Toluca</option><option>Narvarte</option><option>Tijuana</option><option>Santa Fe</option></select></div>
+        <div id="lmpSedePerfilCampo" class="field"><label for="lmpSedePerfil">Sede del perfil</label><input id="lmpSedePerfil" type="text" readonly /></div>
+        <div id="lmpSedeAdminCampo" class="field hidden"><label for="lmpSedeAdmin">Sede del registro</label><select id="lmpSedeAdmin"><option>Morelia</option><option>Toluca</option><option>Narvarte</option><option>Tijuana</option><option>Santa Fe</option><option>Polanco</option></select></div>
       </div>
     </section>
-    <div class="drawer-footer"><button id="btnGuardarLmp" class="btn btn-primary" type="submit">Guardar registro</button></div>
+    <div class="drawer-footer">
+      <button id="btnBorrarLmp" class="btn btn-ghost btn-danger hidden" type="button">Borrar registro</button>
+      <button id="btnGuardarLmp" class="btn btn-primary" type="submit">Guardar registro</button>
+    </div>
   </form>
 </aside>
 
