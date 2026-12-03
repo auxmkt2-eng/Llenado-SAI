@@ -40,11 +40,12 @@ function renderLmpTable() {
       <td>${escapeHtml(idInternoNumerico("LMP", row.id))}</td>
       <td>${escapeHtml(row.paciente || "—")}</td>
       <td>${escapeHtml(row.servicio || "—")}</td>
+      <td>${escapeHtml(row.kam || "-")}</td>
       <td class="money">${formatearMoneda(row.montoServicio)}</td>
       ${esAdmin ? `<td>${escapeHtml(row.sede || "—")}</td>` : ""}
       <td><button type="button" class="action-btn" data-lmp-edit="${escapeHtml(row.id)}">Editar</button></td>
     </tr>
-  `).join("") : `<tr><td colspan="${esAdmin ? 7 : 6}" class="lmp-empty">Aún no hay registros LMP.</td></tr>`;
+  `).join("") : `<tr><td colspan="${esAdmin ? 8 : 7}" class="lmp-empty">Aún no hay registros LMP.</td></tr>`;
   if (vistaLmpActiva) $("contadorFilas").textContent = `${rows.length} registros`;
 }
 
@@ -75,6 +76,7 @@ function abrirLmp(id = null) {
   $("lmpFecha").value = row?.fechaInfusion || "";
   $("lmpPaciente").value = row?.paciente || "";
   $("lmpEstudio").value = row?.servicio || "";
+  $("lmpKam").value = row?.kam || "";
   $("lmpMonto").value = row?.montoServicio ?? "";
   const adminCorrigeSede = currentUser.role === "admin" && !!row;
   $("lmpSedePerfilCampo").classList.toggle("hidden", adminCorrigeSede);
@@ -116,6 +118,7 @@ async function guardarLmp(event) {
     fecha_infusion: $("lmpFecha").value,
     paciente: $("lmpPaciente").value.trim(),
     servicio: $("lmpEstudio").value.trim(),
+    kam: $("lmpKam").value.trim() || null,
     monto_del_servicio: monto,
     sede
   };

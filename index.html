@@ -244,7 +244,7 @@
       </div>
       <div id="tablaLmp" class="table-wrap table-lmp hidden">
         <table>
-          <thead><tr><th>Fecha</th><th>ID interno</th><th>Paciente</th><th>Estudio/Tipo</th><th>Monto</th><th id="lmpSedeHeader" class="hidden">Sede</th><th>Acciones</th></tr></thead>
+          <thead><tr><th>Fecha</th><th>ID interno</th><th>Paciente</th><th>Estudio/Tipo</th><th>KAM</th><th>Monto</th><th id="lmpSedeHeader" class="hidden">Sede</th><th>Acciones</th></tr></thead>
           <tbody id="tablaLmpBody"></tbody>
         </table>
       </div>
@@ -409,6 +409,7 @@
         <div class="field"><label for="lmpFecha">Fecha</label><input id="lmpFecha" type="date" required /></div>
         <div class="field grow-2"><label for="lmpPaciente">Paciente</label><input id="lmpPaciente" type="text" required /></div>
         <div class="field"><label for="lmpEstudio">Estudio/Tipo</label><input id="lmpEstudio" type="text" required /></div>
+      <div class="field"><label for="lmpKam">KAM</label><input id="lmpKam" type="text" /></div>
         <div class="field"><label for="lmpMonto">Monto</label><input id="lmpMonto" type="number" min="0" step="0.01" required /></div>
         <div id="lmpSedePerfilCampo" class="field"><label for="lmpSedePerfil">Sede del perfil</label><input id="lmpSedePerfil" type="text" readonly /></div>
         <div id="lmpSedeAdminCampo" class="field hidden"><label for="lmpSedeAdmin">Sede del registro</label><select id="lmpSedeAdmin"><option>Morelia</option><option>Toluca</option><option>Narvarte</option><option>Tijuana</option><option>Santa Fe</option><option>Polanco</option></select></div>
@@ -594,7 +595,7 @@
 <script src="Excelimport.js"></script>
 <script src="nuevoRegistro.js"></script>
 <script src="id-interno.js"></script>
-<script src="lmp.js?v=id7"></script>
+<script src="lmp.js?v=kam"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
